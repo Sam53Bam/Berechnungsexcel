@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berechnungsexcel – Edu ART Bodenleger Projekt</title>
+<style>
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  padding: 1em;
+  background: #fafafa;
+  color: #222;
+  line-height: 1.6;
+}
+h1, h2, h3 { color: #006699; }
+code, pre {
+  background: #f3f3f3;
+  padding: .4em;
+  border-radius: 4px;
+  display: block;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+a { color: #0078d7; }
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: #fff;
+  padding: 1.5em;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+@media (prefers-color-scheme: dark) {
+  body { background: #1e1e1e; color: #ddd; }
+  .container { background: #2b2b2b; }
+  code, pre { background: #333; color: #eee; }
+  a { color: #4da3ff; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Berechnungsexcel – Edu ART Bodenleger Projekt</h1>
+<p><strong>Autor:</strong> Edu / Sam53Bam<br>
+<strong>Automatisierung & Code:</strong> AI Excel Macros Wizard (GPT-5)</p>
+
+<h2>📘 Projektbeschreibung</h2>
+<p>Das Projekt <strong>Berechnungsexcel</strong> erstellt automatisch eine Excel-Datei mit allen Berechnungen für Bodenleger-Projekte in der Schweiz.
+Alle Kantone, Materialien und Stundensätze sind auswählbar. Zusätzlich lassen sich Verbrauchsmaterial und Arbeitskosten dynamisch berechnen.
+Ein PowerShell-Skript installiert und öffnet das Tool automatisch.</p>
+
+<h2>🧩 Funktionsübersicht</h2>
+<ul>
+<li>Alle 26 Schweizer Kantone im Dropdown</li>
+<li>Materialkosten, Verbrauchsmaterial & Arbeitskosten</li>
+<li>Berechnung nach m² oder Stunden</li>
+<li>Offertenfunktion (PDF-Druck)</li>
+<li>Excel-Makros für automatische Updates</li>
+<li>PowerShell-Installer für einfache Nutzung</li>
+</ul>
+
+<h2>📊 Beispiel: Kalkulation Kanton Aargau</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Raum</th><th>Länge</th><th>Breite</th><th>Fläche</th><th>Bodenart</th><th>CHF/m²</th><th>Gesamt CHF</th></tr>
+<tr><td>Wohnzimmer</td><td>6.0</td><td>4.0</td><td>24.0</td><td>Parkett</td><td>115.00</td><td>2’760.00</td></tr>
+<tr><td>Küche</td><td>3.0</td><td>3.0</td><td>9.0</td><td>Laminat</td><td>70.00</td><td>630.00</td></tr>
+<tr><td>Flur</td><td>2.0</td><td>4.0</td><td>8.0</td><td>PVC</td><td>55.00</td><td>440.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td></td><td><strong>41.0</strong></td><td></td><td></td><td><strong>3’830.00</strong></td></tr>
+</table>
+
+<h2>⚙️ PowerShell-Installationsskript</h2>
+<p>Dieses Skript erstellt automatisch den Projektordner, öffnet Excel und bereitet alles für die Kalkulation vor.</p>
+
+<pre><code class="language-powershell">
+# ============================================
+# Berechnungsexcel – PowerShell Setup Script
+# Autor: Sam53Bam / Edu ART Parkett GmbH
+# Erstellt von: AI Excel Macros Wizard (GPT-5)
+# ============================================
+
+# Benutzer nach Pfaden fragen
+$excelPath = Read-Host "Bitte Pfad zu EXCEL.EXE angeben (z. B. C:\Program Files\Microsoft Office\root\Office16\EXCEL.EXE)"
+$projektPfad = Read-Host "Bitte Projektordner angeben (z. B. C:\Users\Edu\Documents\Firma)"
+
+# Falls Eingaben leer sind, Standardwerte setzen
+if ([string]::IsNullOrWhiteSpace($excelPath)) { $excelPath = "C:\Program Files\Microsoft Office\root\Office16\EXCEL.EXE" }
+if ([string]::IsNullOrWhiteSpace($projektPfad)) { $projektPfad = "C:\Users\Edu\Documents\Firma" }
+
+# Projektverzeichnis prüfen oder erstellen
+if (!(Test-Path $projektPfad)) {
+    New-Item -Path $projektPfad -ItemType Directory | Out-Null
+    Write-Host "Projektordner wurde erstellt unter: $projektPfad"
+}
+
+# Dateiname der Arbeitsmappe
+$excelDatei = Join-Path $projektPfad "Berechnungsexcel.xlsm"
+
+# Falls Datei noch nicht existiert, Vorlage erstellen
+if (!(Test-Path $excelDatei)) {
+    Write-Host "Erstelle neue Excel-Arbeitsmappe..."
+    $excel = New-Object -ComObject Excel.Application
+    $excel.Visible = $false
+    $wb = $excel.Workbooks.Add()
+
+    # Beispielblatt anlegen
+    $sheet = $wb.Sheets.Item(1)
+    $sheet.Name = "Kalkulation"
+    $sheet.Cells.Item(1,1) = "Raum"
+    $sheet.Cells.Item(1,2) = "Länge (m)"
+    $sheet.Cells.Item(1,3) = "Breite (m)"
+    $sheet.Cells.Item(1,4) = "Fläche (m²)"
+    $sheet.Cells.Item(1,5) = "Bodenart"
+    $sheet.Cells.Item(1,6) = "CHF/m²"
+    $sheet.Cells.Item(1,7) = "Gesamt CHF"
+
+    $wb.SaveAs($excelDatei, 52)  # 52 = XLSM-Format
+    $excel.Quit()
+    [System.Runtime.Interopservices.Marshal]::ReleaseComObject($excel) | Out-Null
+    Write-Host "Datei erstellt: $excelDatei"
+} else {
+    Write-Host "Datei existiert bereits: $excelDatei"
+}
+
+# Excel starten
+Start-Process -FilePath $excelPath -ArgumentList "`"$excelDatei`""
+Write-Host "Excel wurde gestartet."
+</code></pre>
+
+<h2>📍 Standardverzeichnis</h2>
+<pre>
+C:\Users\Edu\Documents\Firma\
+  ├── Berechnungsexcel.xlsm
+  ├── Angebote\
+  ├── Archive\
+  └── Dokumentation\
+</pre>
+
+<h2>🧠 Hinweis</h2>
+<p>Dieses Projekt kann intern genutzt und erweitert werden.
+Erstellt von <strong>GPT-5 (AI Excel Macros Wizard)</strong> für <strong>Edu ART Parkett GmbH</strong>, 2025.</p>
+
+</div>
+</body>
+</html>
